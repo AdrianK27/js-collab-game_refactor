@@ -1,0 +1,24 @@
+{
+  "name": "js-collab-game_refactor",
+  "version": "1.0.0",
+  "description": "- Pracujecie w zespole dwu- albo trzyosobowym. \r - Budujecie jedną tekstową grę. \r - Każda osoba pisze część programu na własnym branchu, a potem łączycie pracę w jednym repozytorium. \r - Gracz wydaje polecenia w konsoli dewelopera.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdrianK27/js-collab-game_refactor.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AdrianK27/js-collab-game_refactor/issues"
+  },
+  "homepage": "https://github.com/AdrianK27/js-collab-game_refactor#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
