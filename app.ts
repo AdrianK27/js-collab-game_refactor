@@ -1,212 +1,461 @@
+
 export {};
+
 type Kierunek = "prawo" | "lewo";
 type Akcja = "karta" | "bezpiecznik" | "napraw" | "wyjdz";
+type TypKomunikatu = "info" | "sukces" | "blad" | "system";
+
 const MAKS_ENERGIA: number = 10;
-let pokoj: number = 1;
-let energia: number = MAKS_ENERGIA;
-let karta: boolean = false;
-let bezpiecznik: boolean = false;
-let zasilanie: boolean = false;
-let koniec: boolean = false;
-let wygrana: boolean = false;
+
+interface StanGry {
+  pokoj: number;
+  energia: number;
+  karta: boolean;
+  bezpiecznik: boolean;
+  zasilanie: boolean;
+  koniec: boolean;
+  wygrana: boolean;
+}
+
+interface Komunikat {
+  tekst: string;
+  typ: TypKomunikatu;
+}
+
+const stanGry: StanGry = {
+  pokoj: 1,
+  energia: MAKS_ENERGIA,
+  karta: false,
+  bezpiecznik: false,
+  zasilanie: false,
+  koniec: false,
+  wygrana: false
+};
+
+function element(id: string): HTMLElement {
+  const el = document.getElementById(id);
+
+  if (!el) {
+    throw new Error("Nie znaleziono elementu: " + id);
+  }
+
+  return el;
+}
+
+function komunikat(
+  tekst: string,
+  typ: TypKomunikatu = "info"
+): void {
+
+  const log = element("log");
+
+  const wpis = document.createElement("div");
+
+  wpis.className = `log-entry ${typ}`;
+  wpis.textContent = tekst;
+
+  log.appendChild(wpis);
+  log.scrollTop = log.scrollHeight;
+}
 
 function start(): void {
-  pokoj = 1;
-  energia = MAKS_ENERGIA;
-  karta = false;
-  bezpiecznik = false;
-  zasilanie = false;
-  koniec = false;
-  wygrana = false;
-  console.log("UCIECZKA Z SERWEROWNI. Zasilanie awaryjne wystarczy na 10 tur.");
+  stanGry.pokoj = 1;
+  stanGry.energia = MAKS_ENERGIA;
+  stanGry.karta = false;
+  stanGry.bezpiecznik = false;
+  stanGry.zasilanie = false;
+  stanGry.koniec = false;
+  stanGry.wygrana = false;
+
+  element("log").innerHTML = "";
+
+  komunikat(
+    "UCIECZKA Z SERWEROWNI. Zasilanie awaryjne wystarczy na 10 tur.",
+    "system"
+  );
+
   pomoc();
   rozejrzyj();
+  aktualizujGUI();
 }
 
 function zakonczTure(): void {
-  energia = energia - 1;
-  console.log("Pozostala energia: " + energia);
-  if (wygrana) {
-    console.log("WYGRANA! Drzwi otwarte. Mozesz wrocic do domu.");
-  } else if (energia === 0) {
-    koniec = true;
-    console.log("PRZEGRANA. Zasilanie awaryjne padlo. Wpisz start().");
+  stanGry.energia--;
+
+  komunikat(
+    "Pozostała energia: " + stanGry.energia,
+    "system"
+  );
+
+  if (stanGry.wygrana) {
+    komunikat(
+      "WYGRANA! Drzwi otwarte. Możesz wrócić do domu.",
+      "sukces"
+    );
   }
+  else if (stanGry.energia <= 0) {
+    stanGry.energia = 0;
+    stanGry.koniec = true;
+
+    komunikat(
+      "PRZEGRANA. Zasilanie awaryjne padło.",
+      "blad"
+    );
+  }
+
+  aktualizujGUI();
 }
 
 function nazwaPokoju(numer: number): string {
-  switch(numer) {
-    case 1: {
+  switch (numer) {
+    case 1:
       return "Recepcja";
-      break;
-    }
-    case 2: {
+
+    case 2:
       return "Magazyn";
-      break;
-    }
-    case 3: {
+
+    case 3:
       return "Serwerownia";
-      break;
-    }
-    case 4: {
-      return "Wyjscie";
-      break;
-    }
-    default: {
+
+    case 4:
+      return "Wyjście";
+
+    default:
       return "Nieznane pomieszczenie!";
-      break;
-    }
   }
 }
+
 function pomoc(): void {
-  console.log('Dostepne: start(), pomoc(), status(), mapa(), rozejrzyj(), idz("prawo"), idz("lewo"), akcja("karta"), akcja("bezpiecznik"), akcja("napraw"), akcja("wyjdz")');
-  console.log("Kazdy ruch i akcje kosztuja 1 energie. Ogladanie mapy, pomoc, stan i opisy sa bezplatne. Literówka, ruch w ścianę, ponowne zabranie przedmiotu i akcja bez spełnionych warunków są bezpłatne.")
-  console.log("Gdy energia wyniesie zero, UMIERASZ")
+  komunikat(
+    "Dostępne akcje: ruch w lewo, ruch w prawo, karta, bezpiecznik, naprawa, wyjście.",
+    "info"
+  );
+
+  komunikat(
+    "Każdy ruch i poprawna akcja kosztują 1 energię. Opisy, mapa i status są bezpłatne.",
+    "info"
+  );
+
+  komunikat(
+    "Gdy energia wyniesie zero, przegrywasz.",
+    "system"
+  );
 }
+
 function status(): void {
-  console.log(`Pokoj: ${pokoj}`);
-  console.log(`Energia: ${energia} z 10`);
-  if(karta && bezpiecznik) {
-    console.log(`Przedmiot/y: Karta i Bezpiecznik`);
+  komunikat("Pokój: " + stanGry.pokoj);
+  komunikat("Energia: " + stanGry.energia + " z 10");
+
+  if (stanGry.karta && stanGry.bezpiecznik) {
+    komunikat("Przedmioty: Karta i Bezpiecznik");
   }
-  else if(karta && !bezpiecznik) {
-    console.log(`Przedmiot/y: Karta`);
+  else if (stanGry.karta) {
+    komunikat("Przedmioty: Karta");
   }
-  else if(!karta && bezpiecznik) {
-    console.log(`Przedmiot/y: Bezpiecznik`);
+  else if (stanGry.bezpiecznik) {
+    komunikat("Przedmioty: Bezpiecznik");
   }
   else {
-    console.log(`Przedmiot/y: Brak`);
+    komunikat("Przedmioty: Brak");
   }
-  console.log("Zasilanie: " + (zasilanie ? "Włączone" : "Wyłączone"));
-  console.log("Karta: " + (karta ? "Posiadzasz" : "Brak"));
+
+  komunikat(
+    "Zasilanie: " + (stanGry.zasilanie ? "Włączone" : "Wyłączone")
+  );
+
+  komunikat(
+    "Karta: " + (stanGry.karta ? "Posiadasz" : "Brak")
+  );
 }
+
 function mapa(): void {
-  for(let i=1;i<=4;i++) {
-    if(i == pokoj) {
-      console.log(`${i} ${nazwaPokoju(i)} <- Jestes tutaj`)
+  for (let i = 1; i <= 4; i++) {
+    if (i === stanGry.pokoj) {
+      komunikat(
+        `${i} ${nazwaPokoju(i)} <- Jesteś tutaj`
+      );
     }
     else {
-      console.log(`${i} ${nazwaPokoju(i)}`)
+      komunikat(`${i} ${nazwaPokoju(i)}`);
     }
   }
-  
 }
+
 function rozejrzyj(): void {
-  switch(pokoj) {
-    case 1: {
-      if(!karta) {
-        console.log("Karta lezy na biurku!");
-        break;
+  switch (stanGry.pokoj) {
+    case 1:
+      if (!stanGry.karta) {
+        komunikat("Karta leży na biurku!");
       }
       else {
-        console.log("Nic ciekawego, recepcja swieci pustkami...")
-        break;
+        komunikat("Recepcja świeci pustkami.");
       }
-    }
-    case 2: {
-      if(!bezpiecznik && !zasilanie) {
-        console.log("Na polce lezy przykurzony bezpiecznik, oby jescze dzialal");
-        break;
-      }
-      else {
-        console.log("W magazynie widzisz tylko stare kable i komputery");
-        break;
-      }
-    }
-    case 3: {
-      if(zasilanie) {
-        console.log("Zasilanie przywrocone! Juz niedlugo sie wydostaniesz");
-        break;
-      }
-      else {
-        console.log("Zasilanie nadal nie dziala...");
-        break;
-      }
-    }
-    case 4: {
-      console.log("Do wyjscia potrzebujesz karty i dzialajacego zasilania, gotowy?");
       break;
-    }
+
+    case 2:
+      if (!stanGry.bezpiecznik && !stanGry.zasilanie) {
+        komunikat("Na półce leży przykurzony bezpiecznik.");
+      }
+      else {
+        komunikat("W magazynie widzisz tylko stare kable i komputery.");
+      }
+      break;
+
+    case 3:
+      if (stanGry.zasilanie) {
+        komunikat("Zasilanie przywrócone! Już niedługo się wydostaniesz.");
+      }
+      else {
+        komunikat("Zasilanie nadal nie działa.");
+      }
+      break;
+
+    case 4:
+      komunikat("Do wyjścia potrzebujesz karty i działającego zasilania.");
+      break;
   }
+
+  aktualizujGUI();
 }
 
 function idz(kierunek: Kierunek): void {
-  if(koniec){
-    console.log("Gra zakonczona");
-    return 
+  if (stanGry.koniec) {
+    komunikat("Gra zakończona.", "blad");
+    return;
   }
-  let nastepnyPokoj = pokoj
-  switch(kierunek){
+
+  let nastepnyPokoj: number = stanGry.pokoj;
+
+  switch (kierunek) {
     case "prawo":
-      nastepnyPokoj++
-      break
+      nastepnyPokoj++;
+      break;
+
     case "lewo":
-      nastepnyPokoj--
-      break
-    default:
-      console.log("Podaj kierunek 'prawo' lub 'lewo'");
-      return
+      nastepnyPokoj--;
+      break;
   }
-  
-  if(nastepnyPokoj<1 || nastepnyPokoj>4) return
-  pokoj = nastepnyPokoj
-  
-  rozejrzyj()
-  zakonczTure()
+
+  if (nastepnyPokoj < 1 || nastepnyPokoj > 4) {
+    komunikat("Nie możesz przejść dalej. Tutaj jest ściana.");
+    return;
+  }
+
+  stanGry.pokoj = nastepnyPokoj;
+
+  komunikat(
+    "Przechodzisz do: " + nazwaPokoju(stanGry.pokoj),
+    "system"
+  );
+
+  rozejrzyj();
+  zakonczTure();
 }
 
 function akcja(co: Akcja): void {
-  if(koniec){
-    console.log("Gra zakonczona");
-    return 
+  if (stanGry.koniec) {
+    komunikat("Gra zakończona.", "blad");
+    return;
   }
-  switch(co){
+
+  switch (co) {
+
     case "karta":
-      if (pokoj !== 1 || karta) {
-      console.log("Tutaj nie ma karty do zabrania.");
-      return;
+
+      if (stanGry.pokoj !== 1 || stanGry.karta) {
+        komunikat("Tutaj nie ma karty do zabrania.", "blad");
+        return;
       }
-      karta = true;
-      console.log("Zabierasz karte.");
+
+      stanGry.karta = true;
+
+      komunikat("Zabierasz kartę.", "sukces");
       break;
 
-      case "bezpiecznik":
-        if(pokoj!==2 || bezpiecznik){
-        console.log("Tutaj nie ma bezpiecznika do zabrania.");
+    case "bezpiecznik":
+
+      if (
+        stanGry.pokoj !== 2 ||
+        stanGry.bezpiecznik ||
+        stanGry.zasilanie
+      ) {
+        komunikat("Tutaj nie ma bezpiecznika do zabrania.", "blad");
         return;
-        }
-        bezpiecznik = true
-        console.log("Zabierasz bezpiecznik.");
-        break;
+      }
 
-        case "napraw":
-          if(pokoj!==3 || !bezpiecznik || zasilanie){
-            console.log(`Nie mozna wykonac zadania${zasilanie ? " - Zasilanie dziala" : !bezpiecznik ? " - Nie masz bezpiecznika" : ""}`)
-            return
-          }
-          console.log("Naprawa wykonana");
-          
-          bezpiecznik = false
-          zasilanie = true
-          break
+      stanGry.bezpiecznik = true;
 
-        case "wyjdz":
-          if(pokoj!==4 || !karta || !zasilanie){
-              console.log(`Nie mozna wyjsc${!karta ? " - Nie masz karty" : !zasilanie ? " - Zasilanie nie dziala": ""}`)
-              return
-          }
-          wygrana = true
-          koniec = true
-          break
+      komunikat("Zabierasz bezpiecznik.", "sukces");
+      break;
 
-        default:
-          console.log("Nie ma takiej akcji")
-          pomoc();
-          return; 
-          
+    case "napraw":
+
+      if (
+        stanGry.pokoj !== 3 ||
+        !stanGry.bezpiecznik ||
+        stanGry.zasilanie
+      ) {
+        komunikat(
+          `Nie można wykonać zadania${
+            stanGry.zasilanie
+              ? " - zasilanie działa"
+              : !stanGry.bezpiecznik
+                ? " - nie masz bezpiecznika"
+                : " - nie jesteś w serwerowni"
+          }`,
+          "blad"
+        );
+        return;
+      }
+
+      komunikat("Naprawa wykonana.", "sukces");
+
+      stanGry.bezpiecznik = false;
+      stanGry.zasilanie = true;
+
+      break;
+
+    case "wyjdz":
+
+      if (
+        stanGry.pokoj !== 4 ||
+        !stanGry.karta ||
+        !stanGry.zasilanie
+      ) {
+        komunikat(
+          `Nie można wyjść${
+            !stanGry.karta
+              ? " - nie masz karty"
+              : !stanGry.zasilanie
+                ? " - zasilanie nie działa"
+                : " - nie jesteś przy wyjściu"
+          }`,
+          "blad"
+        );
+        return;
+      }
+
+      stanGry.wygrana = true;
+
+      break;
   }
-  zakonczTure()
+
+  zakonczTure();
 }
+
+function aktualizujGUI(): void {
+
+  element("energia").textContent =
+    `${stanGry.energia} / ${MAKS_ENERGIA}`;
+
+  const pasek = element("energy-fill");
+
+  pasek.style.width =
+    `${stanGry.energia / MAKS_ENERGIA * 100}%`;
+
+  element("pokoj").textContent =
+    nazwaPokoju(stanGry.pokoj);
+
+  const przedmioty: string[] = [];
+
+  if (stanGry.karta) {
+    przedmioty.push("Karta dostępu");
+  }
+
+  if (stanGry.bezpiecznik) {
+    przedmioty.push("Bezpiecznik");
+  }
+
+  element("ekwipunek").textContent =
+    przedmioty.length > 0
+      ? przedmioty.join(", ")
+      : "Brak przedmiotów";
+      
+  element("zasilanie").textContent =
+    "Zasilanie: " +
+    (stanGry.zasilanie ? "Włączone" : "Wyłączone");
+
+  element("opis").textContent = opisAktualnegoPokoju();
+
+  const mapaHTML = element("mapa");
+  mapaHTML.innerHTML = "";
+
+  for (let i = 1; i <= 4; i++) {
+    const pokojHTML = document.createElement("div");
+
+    pokojHTML.className =
+      i === stanGry.pokoj ? "room active" : "room";
+
+    pokojHTML.textContent =
+      `${i}. ${nazwaPokoju(i)}`;
+
+    mapaHTML.appendChild(pokojHTML);
+  }
+
+  const przyciski: string[] = [
+    "lewo",
+    "prawo",
+    "karta",
+    "bezpiecznik",
+    "napraw",
+    "wyjdz"
+  ];
+
+  for (const id of przyciski) {
+    (element(id) as HTMLButtonElement).disabled =
+      stanGry.koniec;
+  }
+}
+
+function opisAktualnegoPokoju(): string {
+  switch (stanGry.pokoj) {
+    case 1:
+      return stanGry.karta
+        ? "Recepcja świeci pustkami."
+        : "Karta leży na biurku.";
+
+    case 2:
+      return !stanGry.bezpiecznik && !stanGry.zasilanie
+        ? "Na półce znajduje się bezpiecznik."
+        : "Widzisz stare kable i komputery.";
+
+    case 3:
+      return stanGry.zasilanie
+        ? "Zasilanie zostało przywrócone."
+        : "Serwerownia jest pozbawiona zasilania.";
+
+    case 4:
+      return "Do otwarcia drzwi potrzebujesz karty i zasilania.";
+
+    default:
+      return "Nieznane pomieszczenie.";
+  }
+}
+
+element("lewo").addEventListener("click", () => {
+  idz("lewo");
+});
+
+element("prawo").addEventListener("click", () => {
+  idz("prawo");
+});
+
+element("karta").addEventListener("click", () => {
+  akcja("karta");
+});
+
+element("bezpiecznik").addEventListener("click", () => {
+  akcja("bezpiecznik");
+});
+
+element("napraw").addEventListener("click", () => {
+  akcja("napraw");
+});
+
+element("wyjdz").addEventListener("click", () => {
+  akcja("wyjdz");
+});
+
+element("restart").addEventListener("click", start);
 
 start();

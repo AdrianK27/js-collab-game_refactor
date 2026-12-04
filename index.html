@@ -1,14 +1,76 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ucieczka z serwerowni</title>
-  <script src="app.js" type="module"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ucieczka z serwerowni</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" type="module"></script>
 </head>
 <body>
-  <h1>Ucieczka z serwerowni</h1>
-  <p>Otwórz konsolę dewelopera (F12 → Console) i wpisz <code>pomoc()</code>.</p>
-  <p>Kod edytuj w app.js. Po zapisaniu odśwież stronę.</p>
+
+    <main class="game">
+        <header>
+            <h1>Ucieczka z serwerowni</h1>
+            <p>Masz tylko 10 tur, żeby się wydostać!</p>
+        </header>
+
+        <section class="stats">
+            <div class="stat">
+                <span>Energia</span>
+                <strong id="energia">10 / 10</strong>
+                <div class="energy-bar">
+                    <div id="energy-fill"></div>
+                </div>
+            </div>
+
+            <div class="stat">
+                <span>Pomieszczenie</span>
+                <strong id="pokoj">Recepcja</strong>
+            </div>
+        </section>
+
+        <section class="map">
+            <h2>Mapa serwerowni</h2>
+            <div id="mapa" class="rooms"></div>
+        </section>
+
+        <section class="inventory">
+            <h2>Ekwipunek</h2>
+            <p id="ekwipunek">Brak przedmiotów</p>
+            <p id="zasilanie">Zasilanie: Wyłączone</p>
+        </section>
+
+        <section class="description">
+            <h2>Co widzisz?</h2>
+            <p id="opis">Rozglądasz się...</p>
+        </section>
+
+        <section class="controls">
+            <h2>Poruszanie się</h2>
+            <div class="movement">
+                <button id="lewo">W lewo</button>
+                <button id="prawo">W prawo</button>
+            </div>
+
+            <h2>Akcje</h2>
+            <div class="actions">
+                <button id="karta">Zabierz kartę</button>
+                <button id="bezpiecznik">Zabierz bezpiecznik</button>
+                <button id="napraw">Napraw zasilanie</button>
+                <button id="wyjdz">Otwórz drzwi</button>
+            </div>
+        </section>
+
+        <section class="console">
+            <h2>Dziennik wydarzeń</h2>
+            <div id="log"></div>
+        </section>
+
+        <button id="restart" class="restart">Nowa gra</button>
+    </main>
+
 </body>
 </html>
+

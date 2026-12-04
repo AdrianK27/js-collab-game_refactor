@@ -1,0 +1,220 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #e8e7e2;
+    color: #292a27;
+    min-height: 100vh;
+    padding: 15px;
+}
+
+.game {
+    width: 100%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 20px;
+    background: #f7f6f2;
+    border: 1px solid #c9c8c0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "header header"
+        "stats inventory"
+        "map controls"
+        "description console"
+        "restart restart";
+    gap: 12px;
+}
+
+header {
+    grid-area: header;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #343630;
+}
+
+header h1 {
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+header p {
+    color: #77776f;
+    font-size: 13px;
+}
+
+section {
+    background: #fff;
+    border: 1px solid #d5d4cd;
+    padding: 15px;
+    margin: 0;
+    min-width: 0;
+}
+
+h2 {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #686960;
+    margin-bottom: 12px;
+}
+
+.stats {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.map {
+    grid-area: map;
+}
+
+.inventory {
+    grid-area: inventory;
+}
+
+.description {
+    grid-area: description;
+}
+
+.controls {
+    grid-area: controls;
+}
+
+.console {
+    grid-area: console;
+}
+
+.stat span {
+    display: block;
+    font-size: 11px;
+    color: #77776f;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.stat strong {
+    font-size: 21px;
+    font-weight: 500;
+}
+
+.energy-bar {
+    height: 7px;
+    background: #e5e4de;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+#energy-fill {
+    height: 100%;
+    background: #71866a;
+    transition: width 0.3s;
+}
+
+.rooms {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.room {
+    padding: 13px 5px;
+    text-align: center;
+    background: #f0efe9;
+    border: 1px solid #d2d1ca;
+    color: #77776f;
+    font-size: 12px;
+}
+
+.room.active {
+    background: #e3e9df;
+    color: #3e5739;
+    border: 1px solid #71866a;
+    font-weight: 600;
+}
+#ekwipunek,#zasilanie {
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+#opis {
+    line-height: 1.5;
+    font-size: 14px;
+    color: #45463f;
+}
+
+.movement,.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 15px;
+}
+
+button {
+    border: 1px solid #b9b8af;
+    background: #eeede7;
+    color: #30312c;
+    padding: 10px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+button:hover {
+    background: #ddded5;
+}
+button:active {
+    background: #cecec3;
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+#log {
+    height: 150px;
+    overflow-y: auto;
+    background: #f3f2ed;
+    border: 1px solid #deddd5;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #55564f;
+}
+
+.log-entry {
+    padding: 3px 0;
+    border-bottom: 1px solid #e4e3dc;
+}
+.log-entry.info {
+    color: #55564f;
+}
+.log-entry.sukces {
+    color: #54734b;
+}
+.log-entry.blad {
+    color: #a45e40;
+}
+.log-entry.system {
+    color: #77776f;
+    font-weight: bold;
+}
+.restart {
+    grid-area: restart;
+    width: 100%;
+    background: #a45e40;
+    color: white;
+    border: 1px solid #a45e40;
+    font-weight: 600;
+    padding: 11px;
+}
+.restart:hover {
+    background: #874b32;
+}
